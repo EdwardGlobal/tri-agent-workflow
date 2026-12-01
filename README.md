@@ -1,5 +1,7 @@
 # Tri-Agent Workflow (`Antigravity` + `Codex` + `Muse Agent`)
 
+![Tri-Agent Workflow](assets/cover-tri-agent-workflow.jpg)
+
 English | [简体中文](README.zh-CN.md)
 
 [![⚡ One-Click Agent Setup](https://img.shields.io/badge/%E2%9A%A1_One--Click_Agent_Setup-0f62fe?style=for-the-badge)](INSTALL_FOR_AGENT.md)
