@@ -2,9 +2,26 @@
 
 [English](README.md) | 简体中文
 
+[![⚡ 一键交给 Agent 自动部署](https://img.shields.io/badge/%E2%9A%A1_%E4%B8%80%E9%94%AE%E4%BA%A4%E7%BB%99_Agent_%E8%87%AA%E5%8A%A8%E9%83%A8%E7%BD%B2-0f62fe?style=for-the-badge)](INSTALL_FOR_AGENT.zh-CN.md)
+
 一套轻量、可跨项目复用的多 Agent 协作编排脚手架：把 **Antigravity**（总控、前端审美与高质量写作）、**Native Codex**（接口锁死的独立后端模块、严格只读代码/方案审查与封面出图）以及 **Muse Agent**（云端 + Chrome 插件处理真实登录态与高消耗网页任务）接成一套稳定流水线。
 
 不用再等“全能单模型”，也不用自己在几个对话框之间当上下文搬运工。按模型脾气分好工、把思考强度与权限上限写进一份 `roster.json`，开任何新项目都能直接复用。
+
+---
+
+## ⚡ 懒得手动配？点右上角复制，直接交给你的 Agent（推荐）
+
+把下面这段指令直接复制发给 **Antigravity**（或其他本地编码 Agent），它会自动完成克隆、目录搭建、Skill 联接、规则追加和 `doctor.py` 自检，最后只留给你 3 步需要自己点鼠标的登录与配对：
+
+```text
+请帮我按 https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.zh-CN.md 复刻这套三端多 Agent 协作系统：
+1. 将 https://github.com/EdwardGlobal/tri-agent-workflow.git 克隆到我本地的项目目录（如果不确定放哪个盘再问我）。
+2. 严格按文档里的「Agent 自动执行步骤」把本地能自动配的步全部配完：建好独立的 Muse-Bridge 共享目录、生成并替换好 roster.json、安装/联接 team-dispatch Skill、把路由片段追加进我的全局 GEMINI.md（保留我原有规则不覆盖）、按需安装 agy-fast 与 Agy Powertools，并跑通 doctor.py 和单元测试。
+3. 不要猜测或绕过任何账号登录。本地全部配完并自检通过后停下来，把需要我手动点鼠标的 3 步清单列给我。
+```
+
+完整 Agent 清单：[INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md) | [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md)
 
 ---
 
@@ -43,21 +60,6 @@
    - 安装命令：`npx -y agy-fast install`（见 [快速开始](https://github.com/INK-Q/agy-fast#quick-start)）
 3. **[MuseLink](https://github.com/Aenvo/MuseLink)** — 按目录树精确限权，通过加密 HTTPS（搭配 [Tailscale](https://tailscale.com/download) 或 Cloudflare 隧道）把指定本地目录挂给云端 Muse Agent。
    - 客户端下载：[MuseLink Releases](https://github.com/Aenvo/MuseLink/releases/latest)
-
----
-
-## 懒得手动配？一键复制指令交给你的 Agent（推荐）
-
-把下面这段指令直接复制发给你的 **Antigravity**（或其他本地编码 Agent），它会自动完成克隆、目录搭建、Skill 联接、规则追加和 `doctor.py` 自检，最后只留给你 3 步需要自己点鼠标的登录与配对：
-
-```text
-请帮我按 https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.zh-CN.md 复刻这套三端多 Agent 协作系统：
-1. 将 https://github.com/EdwardGlobal/tri-agent-workflow.git 克隆到我本地的项目目录（如果不确定放哪个盘再问我）。
-2. 严格按文档里的「Agent 自动执行步骤」把本地能自动配的步全部配完：建好独立的 Muse-Bridge 共享目录、生成并替换好 roster.json、安装/联接 team-dispatch Skill、把路由片段追加进我的全局 GEMINI.md（保留我原有规则不覆盖）、按需安装 agy-fast 与 Agy Powertools，并跑通 doctor.py 和单元测试。
-3. 不要猜测或绕过任何账号登录。本地全部配完并自检通过后停下来，把需要我手动点鼠标的 3 步清单列给我。
-```
-
-完整 Agent 清单见：[INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md) | [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md)
 
 ---
 

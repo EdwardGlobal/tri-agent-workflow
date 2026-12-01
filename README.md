@@ -2,9 +2,26 @@
 
 English | [简体中文](README.zh-CN.md)
 
+[![⚡ One-Click Agent Setup](https://img.shields.io/badge/%E2%9A%A1_One--Click_Agent_Setup-0f62fe?style=for-the-badge)](INSTALL_FOR_AGENT.md)
+
 A lightweight, cross-workspace multi-agent orchestration framework that connects **Antigravity** (lead coordinator, frontend craft & high-clarity writing), **Native Codex** (contract-locked backend modules, strict read-only code/plan review & cover image generation), and **Muse Agent** (cloud + Chrome extension for authenticated, token-heavy browser workflows).
 
 Stop chasing a single "do-it-all" model or acting as a human copy-paste bridge between chat windows. Assign each agent to what it does best, lock down permissions and reasoning effort in a single `roster.json`, and reuse the exact same workflow across every project.
+
+---
+
+## ⚡ One-Click Setup via Your Agent (Recommended)
+
+Copy this prompt directly to **Antigravity** (or your coding agent) — it will clone this repo, wire up the local skills/templates/doctor checks automatically, and leave you only 3 short login/pairing clicks:
+
+```text
+Please set up the tri-agent-workflow system for me by following https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.md:
+1. Clone https://github.com/EdwardGlobal/tri-agent-workflow.git into my local projects folder (ask me only if the target path is unclear).
+2. Execute all automated local steps in INSTALL_FOR_AGENT.md: install/check prerequisites, set up the shared team-dispatch skill and roster.json, create a dedicated Muse-Bridge folder, append the global GEMINI.md snippet without overwriting my existing rules, and run scripts/doctor.py + tests/test_doctor.py.
+3. Do NOT guess credentials or bypass logins. When done with local setup, give me a short checklist of the remaining manual steps (Codex Desktop login, Powertools toggle, Tailscale/MuseLink pairing, and Muse onboarding prompt).
+```
+
+Full agent checklist: [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md) | [INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md)
 
 ---
 
@@ -43,21 +60,6 @@ This repository provides the orchestration protocols, sanitized templates, and e
    - Quick install: `npx -y agy-fast install` ([Quick Start](https://github.com/INK-Q/agy-fast#quick-start))
 3. **[MuseLink](https://github.com/Aenvo/MuseLink)** — Exposes a permission-scoped local folder over encrypted HTTPS to cloud Muse Agent (paired with [Tailscale](https://tailscale.com/download) or Cloudflare Tunnel).
    - Download: [MuseLink Releases](https://github.com/Aenvo/MuseLink/releases/latest)
-
----
-
-## One-Click Setup via Your Agent (Recommended)
-
-Don't want to run setup commands manually? Copy this prompt directly to **Antigravity** (or your coding agent) — it will clone this repo, wire up the local skills/templates/doctor checks automatically, and leave you only 3 short login/pairing clicks:
-
-```text
-Please set up the tri-agent-workflow system for me by following https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.md:
-1. Clone https://github.com/EdwardGlobal/tri-agent-workflow.git into my local projects folder (ask me only if the target path is unclear).
-2. Execute all automated local steps in INSTALL_FOR_AGENT.md: install/check prerequisites, set up the shared team-dispatch skill and roster.json, create a dedicated Muse-Bridge folder, append the global GEMINI.md snippet without overwriting my existing rules, and run scripts/doctor.py + tests/test_doctor.py.
-3. Do NOT guess credentials or bypass logins. When done with local setup, give me a short checklist of the remaining manual steps (Codex Desktop login, Powertools toggle, Tailscale/MuseLink pairing, and Muse onboarding prompt).
-```
-
-Full agent checklist: [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md) | [INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md)
 
 ---
 
