@@ -46,7 +46,22 @@
 
 ---
 
-## 3 分钟快速上手
+## 懒得手动配？一键复制指令交给你的 Agent（推荐）
+
+把下面这段指令直接复制发给你的 **Antigravity**（或其他本地编码 Agent），它会自动完成克隆、目录搭建、Skill 联接、规则追加和 `doctor.py` 自检，最后只留给你 3 步需要自己点鼠标的登录与配对：
+
+```text
+请帮我按 https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.zh-CN.md 复刻这套三端多 Agent 协作系统：
+1. 将 https://github.com/EdwardGlobal/tri-agent-workflow.git 克隆到我本地的项目目录（如果不确定放哪个盘再问我）。
+2. 严格按文档里的「Agent 自动执行步骤」把本地能自动配的步全部配完：建好独立的 Muse-Bridge 共享目录、生成并替换好 roster.json、安装/联接 team-dispatch Skill、把路由片段追加进我的全局 GEMINI.md（保留我原有规则不覆盖）、按需安装 agy-fast 与 Agy Powertools，并跑通 doctor.py 和单元测试。
+3. 不要猜测或绕过任何账号登录。本地全部配完并自检通过后停下来，把需要我手动点鼠标的 3 步清单列给我。
+```
+
+完整 Agent 清单见：[INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md) | [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md)
+
+---
+
+## 手动 3 分钟快速上手
 
 1. **克隆本仓库**：
    ```bash
@@ -87,6 +102,8 @@
 tri-agent-workflow/
 ├── README.md                          # 英文主说明
 ├── README.zh-CN.md                    # 简体中文说明
+├── INSTALL_FOR_AGENT.md               # Agent 自动安装清单（英文）
+├── INSTALL_FOR_AGENT.zh-CN.md         # Agent 自动安装清单（中文）
 ├── LICENSE                            # MIT 开源协议
 ├── assets/                            # 架构与路由示意图
 ├── team-dispatch/                     # 中英双语调度规范、花名册模板与派活单

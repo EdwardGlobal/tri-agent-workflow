@@ -11,6 +11,8 @@ import subprocess
 import sys
 
 REQUIRED_FILES = (
+    "INSTALL_FOR_AGENT.md",
+    "INSTALL_FOR_AGENT.zh-CN.md",
     "team-dispatch/SKILL.md",
     "team-dispatch/SKILL.zh-CN.md",
     "team-dispatch/roster.example.json",

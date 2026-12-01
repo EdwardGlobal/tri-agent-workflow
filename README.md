@@ -46,7 +46,22 @@ This repository provides the orchestration protocols, sanitized templates, and e
 
 ---
 
-## Quick Start (3 Minutes)
+## One-Click Setup via Your Agent (Recommended)
+
+Don't want to run setup commands manually? Copy this prompt directly to **Antigravity** (or your coding agent) — it will clone this repo, wire up the local skills/templates/doctor checks automatically, and leave you only 3 short login/pairing clicks:
+
+```text
+Please set up the tri-agent-workflow system for me by following https://github.com/EdwardGlobal/tri-agent-workflow/blob/main/INSTALL_FOR_AGENT.md:
+1. Clone https://github.com/EdwardGlobal/tri-agent-workflow.git into my local projects folder (ask me only if the target path is unclear).
+2. Execute all automated local steps in INSTALL_FOR_AGENT.md: install/check prerequisites, set up the shared team-dispatch skill and roster.json, create a dedicated Muse-Bridge folder, append the global GEMINI.md snippet without overwriting my existing rules, and run scripts/doctor.py + tests/test_doctor.py.
+3. Do NOT guess credentials or bypass logins. When done with local setup, give me a short checklist of the remaining manual steps (Codex Desktop login, Powertools toggle, Tailscale/MuseLink pairing, and Muse onboarding prompt).
+```
+
+Full agent checklist: [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md) | [INSTALL_FOR_AGENT.zh-CN.md](INSTALL_FOR_AGENT.zh-CN.md)
+
+---
+
+## Manual Quick Start (3 Minutes)
 
 1. **Clone this repository**:
    ```bash
@@ -86,6 +101,8 @@ This repository provides the orchestration protocols, sanitized templates, and e
 tri-agent-workflow/
 ├── README.md                          # English documentation
 ├── README.zh-CN.md                    # Simplified Chinese documentation
+├── INSTALL_FOR_AGENT.md               # Agent auto-install checklist (EN)
+├── INSTALL_FOR_AGENT.zh-CN.md         # Agent auto-install checklist (ZH-CN)
 ├── LICENSE                            # MIT License
 ├── assets/                            # Architecture & routing diagrams
 ├── team-dispatch/                     # Shared orchestration skill & templates (EN + ZH-CN)
