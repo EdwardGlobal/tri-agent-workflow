@@ -64,7 +64,8 @@ After Step 6 passes, stop and present these **3 manual steps** that require the 
 2. **Tailscale & MuseLink Pairing**:
    - Install and sign into [Tailscale](https://tailscale.com/download).
    - Install [MuseLink](https://github.com/Aenvo/MuseLink/releases/latest), grant read/write access to `<BRIDGE_DIR>`, save device name, and generate a pairing token.
-3. **Connect Cloud Muse Agent**:
+3. **Install Chrome Extension & Connect Cloud Muse Agent**:
+   - Manually install the **Muse for Chrome** extension in your Chrome browser and sign into your Muse account.
    - Copy the prepared `<BRIDGE_DIR>/ONBOARDING-PROMPT.md` to **Muse Agent**, paste the MuseLink token into the security card it returns, and confirm it replies `"Muse-Bridge connected, protocol confirmed."`
 4. **Final Smoke Test**:
    - Open a new Antigravity session and ask it to run a `read-only` check via `codex::gpt-6.2-sol` to confirm the Codex link works.

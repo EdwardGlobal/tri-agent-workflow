@@ -64,7 +64,8 @@ python scripts/doctor.py --roster team-dispatch/roster.json --bridge-dir "<BRIDG
 2. **Tailscale 与 MuseLink 客户端绑定**：
    - 安装并登录 [Tailscale](https://tailscale.com/download)；
    - 安装 [MuseLink](https://github.com/Aenvo/MuseLink/releases/latest)，授权挂载 `<BRIDGE_DIR>`（保留读写权限），保存设备名称并生成专用令牌。
-3. **绑定云端 Muse Agent**：
+3. **安装 Chrome 扩展并绑定云端 Muse Agent**：
+   - 在你的常用 Chrome 浏览器中手动安装 **Muse for Chrome** 扩展并登录你的 Muse 账号；
    - 打开 `<BRIDGE_DIR>/ONBOARDING-PROMPT.md`，全文复制发给 **Muse Agent**，再把 MuseLink 令牌填入它发回的安全卡片，确认回复「Muse-Bridge 已连通，协议已确认」。
 4. **最后做一次连通验收**：
    - 新开一个 Antigravity 对话，让它用 `read-only` 模式向 `codex::gpt-6.2-sol` 发一次只读测试或代码检查，确认本地 Codex 链路畅通。
