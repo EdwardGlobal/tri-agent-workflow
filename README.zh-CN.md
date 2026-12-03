@@ -6,7 +6,7 @@
 
 [![⚡ 一键交给 Agent 自动部署](https://img.shields.io/badge/%E2%9A%A1_%E4%B8%80%E9%94%AE%E4%BA%A4%E7%BB%99_Agent_%E8%87%AA%E5%8A%A8%E9%83%A8%E7%BD%B2-0f62fe?style=for-the-badge)](INSTALL_FOR_AGENT.zh-CN.md)
 
-一套轻量、可跨项目复用的多 Agent 协作编排脚手架：把 **Antigravity**（总控、前端审美与高质量写作）、**Native Codex**（接口锁死的独立后端模块、严格只读代码/方案审查与封面出图）以及 **Muse Agent**（云端 + Chrome 插件处理真实登录态与高消耗网页任务）接成一套稳定流水线。
+这套轻量协作流程可跨项目复用。**Antigravity/Gemini** 负责统筹、前端视觉与动效、中文写作、外网和 MCP。**Native Codex** 负责本地非视觉实现、生图和独立 Diff 审查。**Muse Agent** 通过 Chrome 承接真实登录态与高消耗网页任务。
 
 不用再等“全能单模型”，也不用自己在几个对话框之间当上下文搬运工。按模型脾气分好工、把思考强度与权限上限写进一份 `roster.json`，开任何新项目都能直接复用。
 
@@ -33,8 +33,8 @@
 
 ![三端协作架构图](assets/01-three-agent-architecture.png)
 
-- **Antigravity（`Gemini 4 Neon` / `flash`）**：唯一面对你的前台总控。负责需求拆解、架构规划、前端页面与动效打磨、高质量写作与编辑润色、几十行内顺手改完，以及并行只读检索。
-- **Native Codex（`GPT-6.2-Sol` / `GPT-6-Luna` / 生图模型）**：通过 `agy-powertools_external` 在后台异步调起本机 Codex，负责独立后端模块（`workspace-write`）、两级制严格审查（`read-only`，最多 2 轮）与封面生图。
+- **Antigravity（`Gemini 4 Neon` / `flash`）** 负责需求拆解与联调、前端布局和审美打磨、动效、中文写作、外网研究和 MCP。
+- **Native Codex（`GPT-6.2-Sol` / `GPT-6-Luna` / 生图模型）** 通过 `agy-powertools_external` 执行范围明确的代码、脚本、测试与非视觉前端逻辑，同时负责生图和全新 `read-only` 线程中的全量 Diff 审查。
 - **Muse Agent（`Muse for Chrome` + `MuseLink`）**：直接运行在你自己的 Chrome 会话里，通过本地共享目录 `task.md -> result.md` 协议承接强登录态和重网页操作。
 
 ### 2. 按任务分配模型、思考强度与权限边界
@@ -43,12 +43,28 @@
 
 | 角色 | 归属与模型 | 默认思考强度 | 权限上限 | 主要职责 |
 | :--- | :--- | :--- | :--- | :--- |
-| `pm_lead` / `creative_ui_writer` | Antigravity（`Gemini 4 Neon`） | 常规 `medium` / 复杂 `high` | 主控工作区 | 统筹规划、前端视觉、文案与联调 |
-| `fast_helper` | Antigravity `flash` / `GPT-6-Luna` | `low` | `read-only` | 全仓搜索、批量整理与摘要 |
-| `hardcore_dev` | Native Codex（`GPT-6.2-Sol`） | `medium`（复杂升 `high`） | `workspace-write` | 接口锁死的独立后端与测试 |
-| `strict_reviewer` | Native Codex（`GPT-6.2-Sol`） | `medium`（高风险升 `high`） | `read-only`（2 轮封顶） | 大方案盲审与代码 diff 门禁 |
-| `cover_image_gen` | Native Codex（`image_gen__imagegen`） | `medium` | `workspace-write` | 封面出图与局部精修 |
+| `pm_lead` / `creative_ui_writer` | Antigravity（`Gemini 4 Neon`） | 常规 `medium` / 复杂 `high` | 主控工作区 | 统筹、视觉与动效、中文写作、外网和 MCP |
+| `fast_helper` | 按预设选 Antigravity `flash` 或 `GPT-6-Luna` | `low` | `read-only` | 指定范围摸底与摘要 |
+| `hardcore_dev` | Native Codex（`GPT-6.2-Sol`） | `medium` | `workspace-write` | 代码、脚本、测试与非视觉前端逻辑 |
+| `strict_reviewer` | Native Codex（`GPT-6.2-Sol`） | `medium`（高风险升 `high`） | `read-only`（2 轮封顶） | 大方案盲审与全新上下文 Diff 审查 |
+| `cover_image_gen` | Native Codex（`image_gen__imagegen`） | `medium` | `workspace-write` | 生图和导出自检 |
 | `browser_ops` | Muse Agent（`MuseLink`） | 默认档（自动） | 仅限指定共享目录 | 登录态网页操作与批量采集 |
+
+### 路由预设（`balanced` 与 `codex-first`）
+
+| | [`balanced`](team-dispatch/presets/balanced.roster.json) | [`codex-first`](team-dispatch/presets/codex-first.roster.json) |
+| :--- | :--- | :--- |
+| 适用订阅 | Antigravity 与 Codex 额度较均衡 | Codex 有更多额度承担本地任务 |
+| 本地摸底 | Antigravity `flash`，可回退到只读 Luna | 涉及超过 5 个文件时才派只读 Luna |
+| 本地实现 | Codex 负责独立后端和复杂模块 | Codex 主力负责范围明确的代码、脚本、测试和非视觉前端逻辑 |
+| Codex 推理强度 | Luna 回退用 `low`，Sol 上限 `high` | 轻量 Luna `low`–`medium`，常规 Sol `medium`，重任务 Sol `high`–`xhigh` |
+
+两份预设均使用[全新上下文独立 Diff 审查模板](team-dispatch/templates/codex-review.zh-CN.md)。新开 `read-only` 线程时省略开发 `sessionId`，交给审查官范围内完整 Diff 或明确点名的改动文件。
+
+### 双向省 Token 护栏
+
+- **Antigravity 侧**。使用 codex-first 时，值得派发的本地子任务优先交给符合条件的 Codex worker。精简回传，生图先由 Codex 自检、主控再抽检，长项目先落盘 HANDOFF 再 `/compact`。
+- **Codex 侧**。已知的 1–3 个文件由主控直读，避开可能消耗 45K–60K Token 的冷启动。关联小改合并派发，本地摸底与编码同派，同模块开发续接原 `sessionId`。缓存复用可能达到 95% 以上，实际取决于运行环境和上下文。独立审查仅读 Diff 或点名的改动文件。
 
 ---
 
@@ -72,9 +88,12 @@
    git clone https://github.com/EdwardGlobal/tri-agent-workflow.git
    cd tri-agent-workflow
    ```
-2. **生成你的本地花名册配置**（`team-dispatch/roster.json` 已加入 `.gitignore`，不会误传私有修改）：
+2. **任选一份预设复制为本地 `roster.json`**（文件已列入 `.gitignore`）。从下列两条命令中选一条执行。
    ```bash
-   cp team-dispatch/roster.example.json team-dispatch/roster.json
+   cp team-dispatch/presets/balanced.roster.json team-dispatch/roster.json
+   ```
+   ```bash
+   cp team-dispatch/presets/codex-first.roster.json team-dispatch/roster.json
    ```
 3. **运行零外部依赖的一键环境自检脚本**：
    ```bash
@@ -111,6 +130,19 @@ tri-agent-workflow/
 ├── LICENSE                            # MIT 开源协议
 ├── assets/                            # 架构与路由示意图
 ├── team-dispatch/                     # 中英双语调度规范、花名册模板与派活单
+│   ├── SKILL.md
+│   ├── SKILL.zh-CN.md
+│   ├── roster.example.json            # 兼容原流程的 balanced 示例
+│   ├── presets/
+│   │   ├── balanced.roster.json
+│   │   └── codex-first.roster.json
+│   └── templates/
+│       ├── codex-task.md
+│       ├── codex-task.zh-CN.md
+│       ├── codex-review.md
+│       ├── codex-review.zh-CN.md
+│       ├── muse-handoff.md
+│       └── muse-handoff.zh-CN.md
 ├── muse-bridge/                       # 中英双语共享目录交接协议与初始化 Prompt
 ├── snippets/                          # 全局 GEMINI.md 触发入口片段
 ├── scripts/doctor.py                  # 零外部依赖环境与护栏自检脚本

@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 [![⚡ One-Click Agent Setup](https://img.shields.io/badge/%E2%9A%A1_One--Click_Agent_Setup-0f62fe?style=for-the-badge)](INSTALL_FOR_AGENT.md)
 
-A lightweight, cross-workspace multi-agent orchestration framework that connects **Antigravity** (lead coordinator, frontend craft & high-clarity writing), **Native Codex** (contract-locked backend modules, strict read-only code/plan review & cover image generation), and **Muse Agent** (cloud + Chrome extension for authenticated, token-heavy browser workflows).
+A lightweight, cross-workspace orchestration framework for **Antigravity/Gemini** (coordination, frontend visuals and motion, Chinese writing, web and MCP), **Native Codex** (local non-visual implementation, image generation, and independent diff review), and **Muse Agent** (authenticated and token-heavy Chrome workflows).
 
 Stop chasing a single "do-it-all" model or acting as a human copy-paste bridge between chat windows. Assign each agent to what it does best, lock down permissions and reasoning effort in a single `roster.json`, and reuse the exact same workflow across every project.
 
@@ -33,8 +33,8 @@ Full agent checklist: [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md) | [INSTALL_FO
 
 ![Three-Agent Architecture](assets/01-three-agent-architecture.png)
 
-- **Antigravity (`Gemini 4 Neon` / `flash`)**: Your single point of contact. Handles requirement discovery, planning, UI/visual polish, strong long-form writing & editing, quick `<50`-line edits, and parallel read-only searches.
-- **Native Codex (`GPT-6.2-Sol` / `GPT-6-Luna` / ImageGen)**: Dispatched locally via `agy-powertools_external` for isolated backend modules (`workspace-write`), strict two-tier diff/plan reviews (`read-only`, max 2 rounds), and cover image generation.
+- **Antigravity (`Gemini 4 Neon` / `flash`)** coordinates requirements and integration, owns frontend layout, visual polish and motion, and handles Chinese writing, external web research, and MCP.
+- **Native Codex (`GPT-6.2-Sol` / `GPT-6-Luna` / ImageGen)** runs via `agy-powertools_external` for scoped code, scripts, tests, and non-visual frontend logic. It also generates images and uses a fresh `read-only` thread to review every change in scope.
 - **Muse Agent (`Muse for Chrome` + `MuseLink`)**: Runs directly inside your authenticated Chrome session for multi-step web tasks and bulk collection via a local shared `task.md -> result.md` bridge folder.
 
 ### 2. Task-to-Model, Reasoning Effort & Permission Matrix
@@ -43,12 +43,28 @@ Full agent checklist: [INSTALL_FOR_AGENT.md](INSTALL_FOR_AGENT.md) | [INSTALL_FO
 
 | Role | Engine / Model | Default Effort | Permission Ceiling | Primary Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| `pm_lead` / `creative_ui_writer` | Antigravity (`Gemini 4 Neon`) | `medium` / `high` | Main workspace | Planning, UI/UX, writing, integration |
-| `fast_helper` | Antigravity `flash` / `GPT-6-Luna` | `low` | `read-only` | Repo-wide search, batch triage |
-| `hardcore_dev` | Native Codex (`GPT-6.2-Sol`) | `medium` (`high` if complex) | `workspace-write` | Contract-locked backend & tests |
-| `strict_reviewer` | Native Codex (`GPT-6.2-Sol`) | `medium` (`high` for high-risk) | `read-only` (2-round cap) | Blind plan & diff review |
-| `cover_image_gen` | Native Codex (`image_gen__imagegen`) | `medium` | `workspace-write` | Article cover generation |
+| `pm_lead` / `creative_ui_writer` | Antigravity (`Gemini 4 Neon`) | `medium` / `high` | Main workspace | Planning, frontend visuals and motion, Chinese writing, web and MCP |
+| `fast_helper` | Antigravity `flash` or `GPT-6-Luna`, by preset | `low` | `read-only` | Scoped discovery and triage |
+| `hardcore_dev` | Native Codex (`GPT-6.2-Sol`) | `medium` | `workspace-write` | Code, scripts, tests and non-visual frontend logic |
+| `strict_reviewer` | Native Codex (`GPT-6.2-Sol`) | `medium` (`high` for high-risk) | `read-only` (2-round cap) | Blind plan review and fresh-context diff review |
+| `cover_image_gen` | Native Codex (`image_gen__imagegen`) | `medium` | `workspace-write` | Image generation and export self-check |
 | `browser_ops` | Muse Agent (`MuseLink`) | Default (auto) | Shared folder only | Authenticated Chrome workflows |
+
+### Routing Presets (`balanced` vs `codex-first`)
+
+| | [`balanced`](team-dispatch/presets/balanced.roster.json) | [`codex-first`](team-dispatch/presets/codex-first.roster.json) |
+| :--- | :--- | :--- |
+| Subscription fit | Similar capacity on Antigravity and Codex | More capacity for local Codex work |
+| Local discovery | Antigravity `flash`, with read-only Luna fallback | Read-only Luna only when discovery spans more than 5 files |
+| Implementation | Codex for isolated backend and complex modules | Codex as the primary local worker for scoped code, scripts, tests, and non-visual frontend logic |
+| Codex effort | Luna fallback at `low`; Sol up to `high` | Luna `low`–`medium`, Sol `medium`, heavy Sol `high`–`xhigh` |
+
+Both presets follow the [Fresh-Context independent diff review template](team-dispatch/templates/codex-review.md). Open a new `read-only` thread without the development `sessionId` and pass the full diff in scope or explicitly name the changed files.
+
+### Two-Way Token Guardrails
+
+- **Antigravity** — In codex-first, prefer eligible Codex workers over built-in subagents for local tasks worth delegating. Keep returns concise, have Codex self-check generated images before the lead spot-checks, and save a HANDOFF before `/compact` on long projects.
+- **Codex** — Have the lead read 1–3 known files directly to avoid a potential 45K–60K-token cold start. Batch related changes, pair local investigation with implementation, and reuse the same module's development `sessionId`. Cache reuse can reach 95%+ depending on the runtime and context. Keep fresh-context reviews limited to the diff or named changed files.
 
 ---
 
@@ -72,9 +88,12 @@ This repository provides the orchestration protocols, sanitized templates, and e
    git clone https://github.com/EdwardGlobal/tri-agent-workflow.git
    cd tri-agent-workflow
    ```
-2. **Create your local roster config** (kept out of git via `.gitignore`):
+2. **Copy one preset to your local `roster.json`** (kept out of git via `.gitignore`). Use the command for your chosen preset.
    ```bash
-   cp team-dispatch/roster.example.json team-dispatch/roster.json
+   cp team-dispatch/presets/balanced.roster.json team-dispatch/roster.json
+   ```
+   ```bash
+   cp team-dispatch/presets/codex-first.roster.json team-dispatch/roster.json
    ```
 3. **Run the zero-dependency environment & guardrail doctor**:
    ```bash
@@ -110,6 +129,19 @@ tri-agent-workflow/
 ├── LICENSE                            # MIT License
 ├── assets/                            # Architecture & routing diagrams
 ├── team-dispatch/                     # Shared orchestration skill & templates (EN + ZH-CN)
+│   ├── SKILL.md
+│   ├── SKILL.zh-CN.md
+│   ├── roster.example.json            # Backward-compatible balanced example
+│   ├── presets/
+│   │   ├── balanced.roster.json
+│   │   └── codex-first.roster.json
+│   └── templates/
+│       ├── codex-task.md
+│       ├── codex-task.zh-CN.md
+│       ├── codex-review.md
+│       ├── codex-review.zh-CN.md
+│       ├── muse-handoff.md
+│       └── muse-handoff.zh-CN.md
 ├── muse-bridge/                       # Shared-folder async handoff protocol & onboarding prompts
 ├── snippets/                          # Global GEMINI.md entry snippets
 ├── scripts/doctor.py                  # Zero-dependency environment & roster validator

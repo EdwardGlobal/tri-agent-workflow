@@ -1,21 +1,25 @@
-# Codex 独立模块派活单模板（`external_worker_run`）
+# Codex 本地实现派活模板（`external_worker_run`）
 
-使用说明：派发 `hardcore_dev`（`workspace-write`）或 `strict_reviewer`（`read-only`）时，将以下结构填实后作为 `prompt` 传入；同时务必显式传入绝对路径 `cwd`、`target: "codex::gpt-6.2-sol"`、`reasoningEffort`（`medium` 或 `high`）与最小 `permission`。
+本模板用于 `hardcore_dev`（`workspace-write`）。按订阅选择 [balanced](../presets/balanced.roster.json) 或 [codex-first](../presets/codex-first.roster.json)，传入绝对路径 `cwd`、角色的 `target` 和当前花名册允许的 `reasoningEffort`。
+
+- Antigravity/Gemini 负责前端视觉、动效、审美打磨和中文写作。Native Codex 负责非视觉实现、生图以及独立审查。
+- 遵循 [双向省 Token 护栏](../SKILL.zh-CN.md#双向省-token-护栏)。已知的 1–3 个文件由主控直读，关联小改合并派发，本地摸底和编码放在一次任务。同模块开发续接 `sessionId`，回传保持精简。
+- 独立审查用 [codex-review.zh-CN.md](codex-review.zh-CN.md) 新开 `read-only` 线程，只读 Diff 或点名的改动文件。
 
 ---
 
 ## 模板正文
 
 ```text
-角色：<独立开发 / 严格只读审查>
+角色：范围明确的本地实现执行端
 项目目录：<绝对路径 cwd>
 
 1. 任务目标
-<用 1-3 句话说清要完成什么功能 / 要审查哪次改动，达到什么可验证结果>
+<用 1–3 句话说清要完成什么功能，达到什么可验证结果>
 
 2. 允许与禁止范围
 - 允许读取：<列明相关文件或目录>
-- 允许修改：<仅限 workspace-write；写明具体文件/模块；read-only 任务写“禁止修改任何文件”>
+- 允许修改：<列出 workspace-write 范围内的具体文件或模块>
 - 禁止触碰：<列明前端 UI、无关配置、共享数据目录等边界>
 
 3. 锁死的接口与约束（必须严格遵守）
@@ -27,6 +31,5 @@
 - 仅报告实际运行输出，未跑过的检查不要宣称通过。
 
 5. 回传格式
-- 若为开发任务：列出改动文件清单、关键逻辑说明、实际验证命令及输出、剩余风险。
-- 若为审查任务：将发现严格分为【阻断级 Blocking】（必须给出具体触发路径与后果）与【建议级 Advisory】；若无阻断问题直接明确写 PASS。
+- 列出改动文件、关键实现、实际运行的验证命令及输出，以及剩余风险。
 ```

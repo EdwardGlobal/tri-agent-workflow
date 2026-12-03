@@ -40,7 +40,8 @@
       "tool": "image_gen__imagegen",
       "fallback": "Built-in image-generator subagent when local Codex is unavailable or explicitly requested",
       "responsibilities": [
-        "Generate and refine cover candidates; lead coordinator inspects exported PNGs directly"
+        "Generate and refine cover candidates",
+        "Codex checks exported PNG dimensions, text, and visual defects against the brief before handing off passing exports for lead spot-checks"
       ]
     },
     "fast_helper": {

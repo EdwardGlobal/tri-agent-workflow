@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "costGuardrails": {
+    "forbidDefaultModels": ["codex::flagship-expensive-model"],
+    "gptMaxReasoningEffort": "xhigh",
+    "gptTiering": {
+      "light": {
+        "target": "codex::gpt-6-luna",
+        "minReasoningEffort": "low",
+        "maxReasoningEffort": "medium"
+      },
+      "standard": {
+        "target": "codex::gpt-6.2-sol",
+        "defaultReasoningEffort": "medium"
+      },
+      "heavy": {
+        "target": "codex::gpt-6.2-sol",
+        "minReasoningEffort": "high",
+        "maxReasoningEffort": "xhigh"
+      }
+    },
+    "allowUserExplicitOverride": true,
+    "antigravityGuardrails": [
+      "Prefer an eligible Native Codex worker over a built-in Antigravity subagent for local subtasks worth delegating",
+      "Keep handoffs and returns concise: include scope, results, evidence, and risks",
+      "Have Codex self-check generated images before the lead spot-checks the exports",
+      "For long projects, save verified state and next actions in a HANDOFF file before running /compact"
+    ],
+    "codexGuardrails": [
+      "Let the lead read 1–3 known files directly to avoid a potentially 45K–60K-token Codex cold start",
+      "Batch related small edits in one dispatch",
+      "Reuse the same module's development sessionId for follow-ups to benefit from cached context; 95%+ reuse is possible, not guaranteed",
+      "Keep local investigation and implementation in the same development dispatch",
+      "Start a fresh read-only review thread; review all changes in the supplied diff or explicitly named changed files without scanning the repository"
+    ]
+  },
+  "roles": {
+    "pm_lead": {
+      "label": "Lead Coordinator & Single User Interface",
+      "engine": "antigravity",
+      "model": "active_main_model",
+      "permission": "main",
+      "responsibilities": [
+        "Clarify requirements, plan architecture, and split work into bounded tasks",
+        "Handle external web research and MCP tasks, then verify integration and report results"
+      ]
+    },
+    "creative_ui_writer": {
+      "label": "Frontend Visual Design, Motion & Chinese Writing",
+      "engine": "antigravity",
+      "model": "Gemini 4 Neon",
+      "permission": "workspace",
+      "responsibilities": [
+        "Own frontend visual design, layout, animation, and aesthetic polish",
+        "Write and edit Chinese copy; delegate image generation to cover_image_gen"
+      ]
+    },
+    "fast_helper": {
+      "label": "Read-Only Discovery Across More Than Five Files",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6-luna",
+      "defaultReasoningEffort": "low",
+      "maxReasoningEffort": "medium",
+      "permission": "read-only",
+      "responsibilities": [
+        "Use only for scoped discovery involving more than 5 files; return relevant file paths and concise findings"
+      ]
+    },
+    "hardcore_dev": {
+      "label": "Primary Local Implementation Worker",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "maxReasoningEffort": "xhigh",
+      "permission": "workspace-write",
+      "responsibilities": [
+        "Implement scoped code, scripts, tests, backend modules, and non-visual frontend logic",
+        "Investigate and implement in the same thread and report verification results"
+      ]
+    },
+    "strict_reviewer": {
+      "label": "Fresh-Context Independent Diff Reviewer",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "highRiskReasoningEffort": "high",
+      "permission": "read-only",
+      "responsibilities": [
+        "Review every supplied change in a fresh thread using the codex-review template",
+        "Read only the supplied diff or explicitly named changed files; report Blocking and Advisory findings"
+      ]
+    },
+    "cover_image_gen": {
+      "label": "Native Codex Image Generation & Self-Check",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "permission": "workspace-write",
+      "tool": "image_gen__imagegen",
+      "responsibilities": [
+        "Generate and refine images; self-check exports against the brief before asking the lead to spot-check"
+      ]
+    },
+    "browser_ops": {
+      "label": "Cloud & Authenticated Chrome Automation (Muse Agent)",
+      "engine": "muse_handoff",
+      "channel": "MuseLink shared folder",
+      "bridgeRoot": "<YOUR_MUSE_BRIDGE_DIR>",
+      "permission": "shared-folder-only",
+      "responsibilities": [
+        "Handle scheduled monitoring, authenticated browser workflows, and bulk web collection through the shared folder"
+      ]
+    }
+  }
+}

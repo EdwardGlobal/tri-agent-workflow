@@ -1,21 +1,25 @@
-# Codex Delegation Task Template (`external_worker_run`)
+# Codex Implementation Task Template (`external_worker_run`)
 
-Usage: Fill in every section below when dispatching `hardcore_dev` (`workspace-write`) or `strict_reviewer` (`read-only`). Always pass an absolute `cwd`, `target: "codex::gpt-6.2-sol"`, `reasoningEffort` (`medium` or `high`), and the minimal `permission`.
+Use this template for `hardcore_dev` (`workspace-write`). Choose [balanced](../presets/balanced.roster.json) or [codex-first](../presets/codex-first.roster.json) for your subscription mix. Pass an absolute `cwd`, the role's `target`, and an effort within the active roster's limits.
+
+- Antigravity/Gemini handles frontend visuals, motion, aesthetic polish, and Chinese writing. Native Codex handles non-visual implementation, image generation, and independent review.
+- Apply the [two-way token guardrails](../SKILL.md#two-way-token-guardrails). The lead reads 1–3 known files directly. Batch related work and combine local investigation with implementation. Reuse `sessionId` for same-module development follow-ups and keep results concise.
+- Start a fresh `read-only` thread for independent review using [codex-review.md](codex-review.md), with reads limited to the diff or named changed files.
 
 ---
 
 ## Prompt Template
 
 ```text
-Role: <Isolated Backend Developer / Strict Read-Only Reviewer>
+Role: Scoped local implementation worker
 Project Directory: <Absolute path cwd>
 
 1. Objective
-<1-3 sentences describing the exact feature to build or diff to review, and the verifiable outcome.>
+<1–3 sentences describing the exact feature to build and the verifiable outcome.>
 
 2. Allowed & Forbidden Scope
 - Allowed to read: <Relevant files or directories>
-- Allowed to modify: <Specific target files for workspace-write; write "DO NOT MODIFY ANY FILES" for read-only tasks>
+- Allowed to modify: <Specific target files for workspace-write>
 - Forbidden to touch: <Frontend UI, unrelated config, shared data folders, etc.>
 
 3. Locked Interfaces & Constraints
@@ -27,6 +31,5 @@ Project Directory: <Absolute path cwd>
 - Report only observed command outputs; never claim unexecuted checks passed.
 
 5. Return Format
-- For dev tasks: list modified files, key logic summary, actual command outputs, and remaining risks.
-- For review tasks: split findings into [Blocking] (with concrete trigger path and impact) and [Advisory]; write PASS explicitly if no blocking issues exist.
+- List modified files, key implementation details, actual command outputs, and remaining risks.
 ```

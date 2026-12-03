@@ -5,17 +5,15 @@ description: Cross-workspace multi-agent orchestration system (Antigravity lead 
 
 # Team Dispatch — Cross-Workspace Multi-Agent System
 
-This skill works in any local workspace: **Antigravity** acts as the sole coordinator facing the user, delegates isolated backend work and strict read-only reviews to local **Native Codex** via `agy-powertools_external`, and hands off authenticated or token-heavy browser workflows to **Muse Agent** through a shared `MuseLink` folder.
+**Antigravity/Gemini** owns coordination, frontend visuals and motion, Chinese writing, external web research, and MCP. **Native Codex** takes scoped non-visual implementation, image generation, and independent read-only reviews via `agy-powertools_external`. **Muse Agent** handles authenticated or token-heavy browser workflows via a shared `MuseLink` folder.
 
 ---
 
 ## 1. Model Roster & Dynamic Overrides
 
-1. **Read `roster.json` before dispatching** (copy `roster.example.json` to `roster.json` in your local skill folder and run `scripts/doctor.py` to validate).
-2. **Hard Cost & Effort Guardrails**:
-   - Never route default tasks to models listed under `costGuardrails.forbidDefaultModels`.
-   - Cap default Codex runs at **`codex::gpt-6.2-sol`** with max reasoning effort **`high`** (`medium` for routine tasks; `high` only for high-risk or stubborn issues; `codex::gpt-6-luna` at `low` for lightweight tasks).
-3. **Explicit User Overrides**: Whenever the user explicitly specifies a model or reasoning effort for a turn, apply it for that task without silently rewriting the global roster.
+1. **Select a preset for your subscription mix.** Copy [balanced](presets/balanced.roster.json) or [codex-first](presets/codex-first.roster.json) to `roster.json` in the skill folder and validate it with `scripts/doctor.py`. Read the active roster before dispatching. `roster.example.json` remains a compatible copy of balanced.
+2. **Use the active limits.** Exclude models in `costGuardrails.forbidDefaultModels` from default dispatches. Balanced uses Sol through `high` with Luna at `low` as a lightweight fallback. Codex-first uses Luna `low`–`medium` for light tasks, Sol `medium` for standard tasks, and Sol `high`–`xhigh` for heavy tasks, as allowed by the role.
+3. Apply a user's explicit model or effort override to the current task when `allowUserExplicitOverride` is enabled. Keep the saved roster as-is.
 
 ---
 
@@ -23,13 +21,19 @@ This skill works in any local workspace: **Antigravity** acts as the sole coordi
 
 | Role | Owner | Owns | Never Owns |
 | :--- | :--- | :--- | :--- |
-| **`pm_lead` / `creative_ui_writer`** | Antigravity (`Gemini 4 Neon`, etc.) | Requirements, planning, UI/visual polish, high-clarity writing & editing, quick <50-line edits, integration, final verification | Delegating trivial edits; claiming completion without evidence |
-| **`fast_helper`** | Antigravity `flash` / `codex::gpt-6-luna (low)` | Batch read-only search, document triage, large-output summarization | High-risk decisions or final sign-off |
-| **`hardcore_dev`** | Native Codex (`gpt-6.2-sol`, `medium`~`high`) | Contract-locked isolated backend modules, algorithms, data scripts, complex refactors | Small UI tweaks or user-facing editorial copy |
-| **`strict_reviewer`** | Native Codex (`gpt-6.2-sol`, `read-only`) | Independent blind architecture review, pre-delivery diff auditing, edge-case checks | Modifying repository files directly |
+| **`pm_lead` / `creative_ui_writer`** | Antigravity (`Gemini 4 Neon`, etc.) | Planning, integration, frontend visuals and motion, Chinese writing, external web and MCP | Image generation |
+| **`fast_helper`** | Balanced: `flash` with Luna fallback. Codex-first: `codex::gpt-6-luna` | Read-only discovery. In codex-first, use this role only when discovery spans more than 5 files | High-risk decisions or final sign-off |
+| **`hardcore_dev`** | Native Codex (`gpt-6.2-sol`, `workspace-write`) | Bounded code, scripts, tests and non-visual frontend logic | Visual design and editorial copy |
+| **`strict_reviewer`** | Native Codex (`gpt-6.2-sol`, `read-only`) | Blind architecture review and fresh-context review of every supplied change | File edits and repo-wide scans during a diff review |
+| **`cover_image_gen`** | Native Codex (`image_gen__imagegen`, `workspace-write`) | Image generation and export self-check before lead spot-check | Frontend visual design |
 | **`browser_ops`** | Muse Agent (`MuseLink` shared folder) | Authenticated Chrome workflows, multi-step scraping, scheduled web collection, large web asset dumps | Quick 1-2 page doc lookups or local `localhost` checks |
 
 ---
+
+### Two-Way Token Guardrails
+
+- **Antigravity side** — With codex-first, prefer eligible Codex workers over built-in subagents for local tasks worth delegating. Keep handoffs and results concise. Have Codex self-check exported images before the lead spot-checks them. In long projects, save verified state and next steps to a HANDOFF file before `/compact`.
+- **Codex side** — The lead reads 1–3 known files directly to avoid a potential 45K–60K-token cold start. Batch related small edits and keep local investigation and implementation together. Reuse the development `sessionId` for follow-ups in the same module. Cache reuse can reach 95%+ and depends on the runtime and context. Start a fresh review thread and limit reads to the diff or explicitly named changed files.
 
 ## 3. Standard Collaboration Protocols
 
@@ -44,7 +48,7 @@ Delegate only when interfaces are locked and changes are cleanly decoupled:
 1. Pass strict parameters to `external_worker_run`:
    - `cwd`: absolute project root path;
    - `target`: `"codex::gpt-6.2-sol"`;
-   - `reasoningEffort`: `"medium"` by default, `"high"` for complex modules;
+   - `reasoningEffort`: select from the active roster, normally `"medium"`;
    - `permission`: `"workspace-write"`;
    - `prompt`: structured per `templates/codex-task.md`.
 2. **Async & Continuity**:
@@ -54,9 +58,10 @@ Delegate only when interfaces are locked and changes are cleanly decoupled:
 
 ### C. Strict Review Gate (Two-Tier + 2-Round Cap + Ratchet)
 Run `strict_reviewer` (`permission: "read-only"`) before finalizing significant code or automation changes:
+- **Fresh context** — Use [the independent diff review template](templates/codex-review.md). Start a new thread without a development `sessionId` for each round. Supply the user contract and the full diff in scope, or explicitly name the changed files. The reviewer reads only that evidence and returns at most 500 words.
 - **Effort**: `medium` by default; escalate to `high` for billing/money, auth/permissions, data deletion, or external publishing/sending.
 - **Two-Tier Findings**:
-  - **Blocking**: Real trigger path causing wrong math/money, data loss, privilege leak, broken workflow, or failed release -> must fix.
+  - **Blocking**: Give the exact file and line, real trigger path, and realistic consequence. Write `PASS` when there are no blockers.
   - **Advisory**: Style preferences or theoretical edge cases without a realistic path -> log only, do not block delivery.
 - **2-Round Cap**: Maximum **2 review rounds** per change. If round 2 still hits a blocking disagreement, stop and escalate to the user.
 - **Ratchet Rule**: Turn repeated review catches into automated tests, type checks, or script guards instead of bloating prose rules.
@@ -65,7 +70,7 @@ Run `strict_reviewer` (`permission: "read-only"`) before finalizing significant 
 
 ## 4. Daily Mode vs. `/swarm` Mode
 
-1. **Daily Lead Mode (Default, ~80% of tasks)**: Single conversation with Antigravity; `flash` handles parallel searches while Powertools dispatches Codex silently in the background.
+1. **Daily Lead Mode (Default)** — Antigravity coordinates in one conversation and dispatches local discovery and implementation by the active preset.
 2. **`/swarm` Board Mode**: Triggered only when the user explicitly invokes `/swarm` for multi-module builds. Antigravity acts as `coordinator` (assigning `workspace: "share"` for parallel authors) while still using `agy-powertools_external` for Codex review gates.
 
 ---

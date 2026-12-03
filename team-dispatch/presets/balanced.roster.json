@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-01",
+  "costGuardrails": {
+    "forbidDefaultModels": [
+      "codex::flagship-expensive-model"
+    ],
+    "gptMaxReasoningEffort": "high",
+    "allowUserExplicitOverride": true,
+    "note": "Cap default Codex dispatches at codex::gpt-6.2-sol (up to high); allow explicit user overrides per turn."
+  },
+  "roles": {
+    "pm_lead": {
+      "label": "Lead Coordinator & Single User Interface",
+      "engine": "antigravity",
+      "model": "active_main_model",
+      "permission": "main",
+      "responsibilities": [
+        "Understand user intent, clarify requirements, and own global architecture plans",
+        "Split work, dispatch subagents/workers, inspect diffs, and run final integration checks",
+        "Report verified outcomes, risks, and decision gates directly to the user"
+      ]
+    },
+    "creative_ui_writer": {
+      "label": "Frontend UI, Motion & Natural-Tone Writing",
+      "engine": "antigravity",
+      "model": "Gemini 4 Neon",
+      "permission": "workspace",
+      "responsibilities": [
+        "Frontend layout, visual craft, motion polish, and interactive UX",
+        "Editorial writing, readability refinement, and copy editing"
+      ]
+    },
+    "cover_image_gen": {
+      "label": "Article Cover Generation (Native Codex ImageGen First)",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "permission": "workspace-write",
+      "tool": "image_gen__imagegen",
+      "fallback": "Built-in image-generator subagent when local Codex is unavailable or explicitly requested",
+      "responsibilities": [
+        "Generate and refine cover candidates",
+        "Codex checks exported PNG dimensions, text, and visual defects against the brief before handing off passing exports for lead spot-checks"
+      ]
+    },
+    "fast_helper": {
+      "label": "Lightweight Parallel Helper",
+      "engine": "antigravity_or_codex",
+      "primaryModel": "flash",
+      "fallbackCodexTarget": "codex::gpt-6-luna",
+      "fallbackReasoningEffort": "low",
+      "permission": "read-only",
+      "responsibilities": [
+        "Batch read-only codebase search, document triage, and structured summaries",
+        "Extract concise text summaries from large logs or screenshots"
+      ]
+    },
+    "hardcore_dev": {
+      "label": "Isolated Backend & Complex Module Implementation",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "maxReasoningEffort": "high",
+      "permission": "workspace-write",
+      "responsibilities": [
+        "Contract-locked backend modules, algorithms, data pipelines, and test suites",
+        "Stubborn bug root-cause analysis and concurrency/performance fixes"
+      ]
+    },
+    "strict_reviewer": {
+      "label": "Independent Read-Only Reviewer & Gatekeeper",
+      "engine": "agy-powertools_external",
+      "target": "codex::gpt-6.2-sol",
+      "defaultReasoningEffort": "medium",
+      "highRiskReasoningEffort": "high",
+      "permission": "read-only",
+      "responsibilities": [
+        "Blind two-brain architecture review using only raw user intent and objective context",
+        "Pre-delivery diff review, edge-case auditing, and factual verification",
+        "Escalate to high reasoning effort for billing, auth, deletion, or external send changes"
+      ]
+    },
+    "browser_ops": {
+      "label": "Cloud & Authenticated Chrome Automation (Muse Personal Agent)",
+      "engine": "muse_handoff",
+      "channel": "MuseLink shared folder",
+      "bridgeRoot": "<YOUR_MUSE_BRIDGE_DIR>",
+      "permission": "shared-folder-only",
+      "responsibilities": [
+        "Scheduled web monitoring and authenticated multi-step browser tasks",
+        "Cross-site research with real Chrome login state and bulk asset collection"
+      ]
+    }
+  }
+}

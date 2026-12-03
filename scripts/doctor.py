@@ -16,8 +16,12 @@ REQUIRED_FILES = (
     "team-dispatch/SKILL.md",
     "team-dispatch/SKILL.zh-CN.md",
     "team-dispatch/roster.example.json",
+    "team-dispatch/presets/balanced.roster.json",
+    "team-dispatch/presets/codex-first.roster.json",
     "team-dispatch/templates/codex-task.md",
     "team-dispatch/templates/codex-task.zh-CN.md",
+    "team-dispatch/templates/codex-review.md",
+    "team-dispatch/templates/codex-review.zh-CN.md",
     "team-dispatch/templates/muse-handoff.md",
     "team-dispatch/templates/muse-handoff.zh-CN.md",
     "muse-bridge/README.md",
@@ -35,7 +39,17 @@ REQUIRED_ROLES = (
     "browser_ops",
 )
 
-ALLOWED_EFFORTS = {"low", "medium", "high"}
+EFFORT_ORDER = {"low": 1, "medium": 2, "high": 3, "xhigh": 4}
+ALLOWED_EFFORTS = set(EFFORT_ORDER)
+EFFORT_FIELDS = (
+    "defaultReasoningEffort",
+    "fallbackReasoningEffort",
+    "heavyReasoningEffort",
+    "highRiskReasoningEffort",
+    "minReasoningEffort",
+    "maxReasoningEffort",
+    "reasoningEffort",
+)
 
 
 @dataclass
@@ -82,6 +96,18 @@ def check_repo_files(root: Path) -> CheckResult:
     return CheckResult("repo_templates", "PASS", f"All {len(REQUIRED_FILES)} protocol/template files present")
 
 
+def effort_error(config: dict, path: str, max_effort: str) -> str | None:
+    for field in EFFORT_FIELDS:
+        if field not in config:
+            continue
+        effort = config[field]
+        if not isinstance(effort, str) or effort not in ALLOWED_EFFORTS:
+            return f"{path}.{field} must be one of {sorted(ALLOWED_EFFORTS)} (got {effort!r})"
+        if EFFORT_ORDER[effort] > EFFORT_ORDER[max_effort]:
+            return f"{path}.{field} ({effort!r}) exceeds costGuardrails.gptMaxReasoningEffort ({max_effort!r})"
+    return None
+
+
 def check_roster(roster_path: Path) -> CheckResult:
     if not roster_path.is_file():
         return CheckResult("roster_guardrails", "FAIL", f"Roster file not found: {roster_path}")
@@ -102,16 +128,8 @@ def check_roster(roster_path: Path) -> CheckResult:
     if missing_roles:
         return CheckResult("roster_guardrails", "FAIL", f"Missing required roles: {', '.join(missing_roles)}")
 
-    reviewer = roles.get("strict_reviewer", {})
-    if reviewer.get("permission") != "read-only":
-        return CheckResult(
-            "roster_guardrails",
-            "FAIL",
-            f"strict_reviewer.permission must be 'read-only' (got {reviewer.get('permission')!r})",
-        )
-
     max_effort = guardrails.get("gptMaxReasoningEffort")
-    if max_effort not in ALLOWED_EFFORTS:
+    if not isinstance(max_effort, str) or max_effort not in ALLOWED_EFFORTS:
         return CheckResult(
             "roster_guardrails",
             "FAIL",
@@ -122,6 +140,9 @@ def check_roster(roster_path: Path) -> CheckResult:
     for role_name, role_cfg in roles.items():
         if not isinstance(role_cfg, dict):
             return CheckResult("roster_guardrails", "FAIL", f"Role '{role_name}' must be an object")
+        error = effort_error(role_cfg, f"roles.{role_name}", max_effort)
+        if error:
+            return CheckResult("roster_guardrails", "FAIL", error)
         for key in ("target", "fallbackCodexTarget", "model"):
             val = role_cfg.get(key)
             if val in forbidden:
@@ -130,6 +151,25 @@ def check_roster(roster_path: Path) -> CheckResult:
                     "FAIL",
                     f"Role '{role_name}.{key}' uses forbidden default model '{val}'",
                 )
+
+    reviewer_permission = roles["strict_reviewer"].get("permission")
+    if reviewer_permission != "read-only":
+        return CheckResult(
+            "roster_guardrails",
+            "FAIL",
+            f"strict_reviewer.permission must be 'read-only' (got {reviewer_permission!r})",
+        )
+
+    tiers = guardrails.get("gptTiering", {})
+    if not isinstance(tiers, dict):
+        return CheckResult("roster_guardrails", "FAIL", "costGuardrails.gptTiering must be an object")
+    for tier_name, tier_cfg in tiers.items():
+        path = f"costGuardrails.gptTiering.{tier_name}"
+        if not isinstance(tier_cfg, dict):
+            return CheckResult("roster_guardrails", "FAIL", f"{path} must be an object")
+        error = effort_error(tier_cfg, path, max_effort)
+        if error:
+            return CheckResult("roster_guardrails", "FAIL", error)
 
     return CheckResult(
         "roster_guardrails",
